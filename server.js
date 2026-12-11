@@ -66,9 +66,9 @@ async function askDeepSeekPoem(words) {
   const content = data?.choices?.[0]?.message?.content || "";
   const parsed = JSON.parse(content);
   return {
-    title: parsed.title || "水里捞上来的诗",
+    title: parsed.title || "摸鱼诗",
     poem: parsed.poem || words.join("\n"),
-    source: "DeepSeek 现代诗"
+    source: "摸鱼诗"
   };
 }
 

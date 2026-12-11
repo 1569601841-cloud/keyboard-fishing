@@ -11,7 +11,6 @@
   const popLayer = document.getElementById("popLayer");
   const poemBtn = document.getElementById("poemBtn");
   const releaseBtn = document.getElementById("releaseBtn");
-  const aiSettingBtn = document.getElementById("aiSettingBtn");
   const muteBtn = document.getElementById("muteBtn");
   const cardModal = document.getElementById("cardModal");
   const poemTitle = document.getElementById("poemTitle");
@@ -20,13 +19,7 @@
   const poemWords = document.getElementById("poemWords");
   const copyPoemBtn = document.getElementById("copyPoemBtn");
   const releaseAfterPoemBtn = document.getElementById("releaseAfterPoemBtn");
-  const aiModal = document.getElementById("aiModal");
-  const apiKeyInput = document.getElementById("apiKeyInput");
-  const saveKeyBtn = document.getElementById("saveKeyBtn");
-  const clearKeyBtn = document.getElementById("clearKeyBtn");
-  const closeAiBtn = document.getElementById("closeAiBtn");
 
-  const KEY_STORAGE = "keyboard_fishing_deepseek_key";
   const MAX_WORDS = 8;
   const keyMap = new Map();
   let catches = [];
@@ -127,7 +120,7 @@
     if (!catches.length) {
       const empty = document.createElement("span");
       empty.className = "basket-empty";
-      empty.textContent = "装模作样敲键盘，其实在把水底游过的鱼摸成词";
+      empty.textContent = "表面在认真打字，其实在水底摸鱼——等鱼游进键位敲下去，攒够三个词就能织成一首诗，读完放生";
       basketEl.appendChild(empty);
       return;
     }
@@ -158,48 +151,20 @@
     if (msg) statusText.textContent = msg;
   }
 
-  async function askDirectDeepSeek(words, apiKey) {
-    const systemPrompt = [
-      "你是一位当代中文现代诗诗人，擅长克制、干净、有日常质感与留白的短诗。",
-      "用户刚在「在键盘里钓鱼」里摸上来几个零散的字词，请你像诗歌骰子一样，把这些字词自然编织成一首现代诗。",
-      "要求：1. 必须自然用上用户给出的全部字词，可以自由调换先后顺序，不必按原顺序死板拼接；",
-      "2. 4 到 8 行，节奏舒缓，有画面和余味；3. 禁止鸡汤、说教、顺口溜押韵；",
-      "4. 严格只返回 JSON：{\"title\":\"2到6字极简诗题\",\"poem\":\"换行符分隔的正文\"}"
-    ].join("\n");
-
-    const res = await fetch("https://api.deepseek.com/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: "deepseek-chat",
-        temperature: 0.85,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: `请自由排布这些字词写一首短诗：${words.join("、")}` }
-        ]
-      })
-    });
-    if (!res.ok) throw new Error("DeepSeek HTTP " + res.status);
-    const data = await res.json();
-    const parsed = JSON.parse(data?.choices?.[0]?.message?.content || "{}");
-    return { title: parsed.title || "水面片刻", poem: parsed.poem || words.join("\n"), source: "DeepSeek 现代诗" };
-  }
-
   function fallbackPoem(words) {
     const s = [...words].sort(() => Math.random() - 0.5);
     const lines = [];
     for (let i = 0; i < s.length; i += 2) {
       lines.push(s[i + 1] ? `${s[i]}，落在${s[i + 1]}旁边` : `只剩${s[i]}在水面轻晃`);
     }
-    return { title: "水面片刻", poem: lines.join("\n"), source: "诗歌骰子（点底部「AI 写诗设置」可接 DeepSeek）" };
+    return { title: "水面片刻", poem: lines.join("\n"), source: "摸鱼诗" };
   }
 
   async function generatePoem() {
     const words = catches.map((c) => c.text);
     cardModal.classList.add("open");
     poemTitle.textContent = "正在把鱼写成诗…";
-    poemSource.textContent = "";
+    poemSource.textContent = "摸鱼诗";
     poemText.textContent = "水面安静下来，字词正在重新落位……";
     poemWords.textContent = `所用字词：${words.join(" · ")}`;
 
@@ -211,23 +176,12 @@
       });
       if (resp.ok) {
         const data = await resp.json();
-        poemTitle.textContent = data.title || "水里捞上来的诗";
+        poemTitle.textContent = data.title || "摸鱼诗";
         poemText.textContent = data.poem;
-        poemSource.textContent = data.source || "DeepSeek 现代诗";
+        poemSource.textContent = "摸鱼诗";
         return;
       }
     } catch {}
-
-    const savedKey = localStorage.getItem(KEY_STORAGE) || "";
-    if (savedKey) {
-      try {
-        const data = await askDirectDeepSeek(words, savedKey);
-        poemTitle.textContent = data.title;
-        poemText.textContent = data.poem;
-        poemSource.textContent = data.source;
-        return;
-      } catch {}
-    }
 
     const fb = fallbackPoem(words);
     poemTitle.textContent = fb.title;
@@ -237,10 +191,6 @@
 
   window.addEventListener("keydown", (e) => {
     if (e.repeat) return;
-    if (aiModal.classList.contains("open")) {
-      if (e.key === "Escape") aiModal.classList.remove("open");
-      return;
-    }
     if (cardModal.classList.contains("open")) {
       if (e.key === "Escape") cardModal.classList.remove("open");
       return;
@@ -263,24 +213,6 @@
       copyPoemBtn.textContent = "已复制";
       setTimeout(() => (copyPoemBtn.textContent = "复制诗句"), 1200);
     });
-  });
-
-  aiSettingBtn.addEventListener("click", () => {
-    apiKeyInput.value = localStorage.getItem(KEY_STORAGE) || "";
-    aiModal.classList.add("open");
-  });
-  closeAiBtn.addEventListener("click", () => aiModal.classList.remove("open"));
-  aiModal.addEventListener("click", (e) => { if (e.target === aiModal) aiModal.classList.remove("open"); });
-  saveKeyBtn.addEventListener("click", () => {
-    const v = apiKeyInput.value.trim();
-    if (v) localStorage.setItem(KEY_STORAGE, v);
-    aiModal.classList.remove("open");
-    statusText.textContent = v ? "已保存 DeepSeek Key，摸够 3 个词即可直接 AI 写诗" : "未填写 Key";
-  });
-  clearKeyBtn.addEventListener("click", () => {
-    localStorage.removeItem(KEY_STORAGE);
-    apiKeyInput.value = "";
-    aiModal.classList.remove("open");
   });
 
   muteBtn.addEventListener("click", () => {

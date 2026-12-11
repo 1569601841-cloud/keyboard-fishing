@@ -3,16 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>在键盘里钓鱼</title>
+  <title>摸鱼诗</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <canvas id="pondCanvas" class="pond-canvas"></canvas>
 
   <main class="page">
-    <!-- 顶部极简：只有标题与摸上来的字词 -->
+    <!-- 顶部极简：标题与摸上来的字词 -->
     <header class="top-bar">
-      <div class="brand">在键盘里钓鱼</div>
+      <div class="brand">摸鱼诗</div>
       <div id="basket" class="basket"></div>
     </header>
 
@@ -23,12 +26,11 @@
 
     <!-- 底部：状态提示 + 所有操作按钮（合成诗歌、放生、AI设置、声音） -->
     <footer class="bottom-bar">
-      <div id="statusText" class="status-pill">看准水底的鱼游进哪个键位正中，直接敲下它</div>
+      <div id="statusText" class="status-pill">等鱼游进格子里，直接敲下对应的键</div>
       <div class="bottom-actions">
         <span id="countText" class="meta-count">已摸到 0 个词</span>
         <button id="poemBtn" class="pill-btn accent" style="display:none;">把鱼写成诗</button>
         <button id="releaseBtn" class="pill-btn" style="display:none;">放回水里</button>
-        <button id="aiSettingBtn" class="pill-btn">AI 写诗设置</button>
         <button id="muteBtn" class="pill-btn">声音：开</button>
       </div>
     </footer>
@@ -49,23 +51,6 @@
       <div class="modal-actions">
         <button id="copyPoemBtn" class="modal-btn">复制诗句</button>
         <button id="releaseAfterPoemBtn" class="modal-btn primary">把鱼放回水里</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 轻巧 AI Key 设置弹窗（仅存于本机浏览器，不上传） -->
-  <div id="aiModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-meta">
-        <span class="modal-title">接入 DeepSeek 写现代诗</span>
-        <span class="modal-badge">仅存本机浏览器</span>
-      </div>
-      <p class="ai-desc">在线版直接填一次 DeepSeek API Key 即可调用真实模型写诗（本地启动服务时会自动免填）。</p>
-      <input id="apiKeyInput" class="ai-input" type="password" placeholder="sk-..." autocomplete="off" />
-      <div class="modal-actions">
-        <button id="clearKeyBtn" class="modal-btn">清除</button>
-        <button id="closeAiBtn" class="modal-btn">取消</button>
-        <button id="saveKeyBtn" class="modal-btn primary">保存</button>
       </div>
     </div>
   </div>
