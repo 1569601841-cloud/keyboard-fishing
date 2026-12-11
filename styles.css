@@ -213,14 +213,15 @@ html, body {
 /* === 手机竖屏适配（桌面端 >768px 完全不变） === */
 @media (max-width: 768px) {
   .page {
-    padding: 18px 6px 26px;
-    justify-content: space-between;
+    padding: max(18px, env(safe-area-inset-top)) 8px max(18px, env(safe-area-inset-bottom));
+    justify-content: flex-start;
   }
 
   .top-bar {
+    order: 1;
     width: 100%;
-    margin-top: 0;
-    margin-bottom: 10px;
+    margin-top: 4px;
+    margin-bottom: 12px;
     gap: 8px;
     padding: 0 6px;
   }
@@ -228,11 +229,23 @@ html, body {
   .brand { font-size: 26px; }
   .basket-empty { font-size: 12px; text-align: center; line-height: 1.55; padding: 0 6px; }
 
-  /* 手机专属 4 行原生键盘比例：大键好按、一屏全显 */
+  /* 手机端把操作区挪到键盘上方，紧跟词篓 */
+  .bottom-bar {
+    order: 2;
+    width: 100%;
+    margin-top: 2px;
+    margin-bottom: 14px;
+    gap: 10px;
+    padding: 0 6px;
+  }
+
+  /* 手机端原生 4 行键盘稳稳沉在屏幕最底部，大拇指顺手按 */
   .keyboard-stage {
+    order: 3;
+    margin-top: auto;
     width: 100%;
     justify-content: center;
-    padding: 0 2px;
+    padding: 0 2px 6px;
   }
 
   .keyboard-rows {
@@ -244,19 +257,12 @@ html, body {
   .row.mobile-row-indent { padding: 0 4.6%; }
 
   .key {
-    height: clamp(44px, 6.4vh, 56px);
+    height: clamp(46px, 6.6vh, 58px);
     border-radius: 9px;
     font-size: 15px;
     letter-spacing: 0.02em;
     white-space: nowrap;
     padding: 0;
-  }
-
-  .bottom-bar {
-    width: 100%;
-    margin-top: 12px;
-    gap: 10px;
-    padding: 0 6px;
   }
 
   .status-pill {
