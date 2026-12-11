@@ -63,17 +63,42 @@ window.FISHING_AUDIO = (() => {
     return buf;
   }
 
+  let unlocked = false;
+
   function ensureCtx() {
     if (!ctx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       ctx = new Ctx();
     }
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+    if (!unlocked && ctx) {
+      try {
+        // 播放 1 采样点静音 buffer，彻底唤醒 iOS Safari / 微信浏览器硬件音频通道
+        const silent = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = silent;
+        src.connect(ctx.destination);
+        src.start(0);
+        unlocked = true;
+      } catch {}
+    }
     if (!loadingStarted) {
       loadingStarted = true;
       preloadAll();
     }
     return ctx;
+  }
+
+  function withReadyAudio(fn) {
+    const c = ensureCtx();
+    if (!c) return;
+    if (c.state === "suspended") {
+      c.resume().then(fn).catch(() => {});
+    } else {
+      fn();
+    }
   }
 
   function preloadAll() {
@@ -137,24 +162,20 @@ window.FISHING_AUDIO = (() => {
 
   function playStrike(hit, code = "") {
     if (mode === "off") return;
-    ensureCtx();
-
-    if (PACKS[mode]) {
-      const url = pickKeyUrl(PACKS[mode], code);
-      playBuffer(url, 0.72, mode === "tick" ? 0.035 : 0.022);
-      // 钓中鱼时极微弱的水珠提示，绝不突兀
-      if (hit) playSoftDrop(660, 0.022, 0.075);
-      return;
-    }
-
-    // 纯水滴模式（响度已与机械轴拉齐）
-    playSoftDrop(hit ? 640 : 480, hit ? 0.09 : 0.068, 0);
+    withReadyAudio(() => {
+      if (PACKS[mode]) {
+        const url = pickKeyUrl(PACKS[mode], code);
+        playBuffer(url, 0.72, mode === "tick" ? 0.035 : 0.022);
+        if (hit) playSoftDrop(660, 0.022, 0.075);
+        return;
+      }
+      playSoftDrop(hit ? 640 : 480, hit ? 0.09 : 0.068, 0);
+    });
   }
 
   function playPlop() {
     if (mode === "off") return;
-    ensureCtx();
-    playSoftDrop(500, 0.06, 0);
+    withReadyAudio(() => playSoftDrop(500, 0.06, 0));
   }
 
   function cycleMode() {
@@ -175,8 +196,13 @@ window.FISHING_AUDIO = (() => {
     return "声音：关";
   }
 
-  window.addEventListener("pointerdown", () => { if (mode !== "off") ensureCtx(); }, { once: true });
-  window.addEventListener("keydown", () => { if (mode !== "off") ensureCtx(); }, { once: true });
+  // 手机端随便点屏幕任意位置（touchstart / touchend / pointerdown / click / keydown）立即解锁声音
+  function unlockAnywhere() {
+    if (mode !== "off") ensureCtx();
+  }
+  ["touchstart", "touchend", "pointerdown", "click", "keydown"].forEach((evt) => {
+    window.addEventListener(evt, unlockAnywhere, { passive: true });
+  });
 
   return { playStrike, playPlop, cycleMode, getLabel };
 })();
