@@ -1,109 +1,154 @@
 window.FISHING_AUDIO = (() => {
   let ctx = null;
-  let noiseBuf = null;
-  // 声音模式：'typing'（正常打字声） | 'water'（纯水声） | 'off'（静音）
-  let mode = "typing";
+  // 声音模式：'cream'（奶油轴麻将音）| 'boxwhite'（凯华白轴）| 'water'（轻水滴）| 'off'（关）
+  let mode = "cream";
+  const buffers = new Map();
+  let loadingStarted = false;
 
-  function ensure() {
-    if (mode === "off") return false;
+  const PACKS = {
+    cream: {
+      keys: [
+        "./sounds/cream/a.wav",
+        "./sounds/cream/s.wav",
+        "./sounds/cream/d.wav",
+        "./sounds/cream/f.wav",
+        "./sounds/cream/j.wav",
+        "./sounds/cream/k.wav"
+      ],
+      space: "./sounds/cream/space.wav",
+      enter: "./sounds/cream/enter.wav"
+    },
+    boxwhite: {
+      keys: [
+        "./sounds/boxwhite/k01.mp3",
+        "./sounds/boxwhite/k02.mp3",
+        "./sounds/boxwhite/k03.mp3",
+        "./sounds/boxwhite/k04.mp3",
+        "./sounds/boxwhite/k05.mp3",
+        "./sounds/boxwhite/k06.mp3"
+      ],
+      space: "./sounds/boxwhite/enter.mp3",
+      enter: "./sounds/boxwhite/enter.mp3"
+    }
+  };
+
+  function ensureCtx() {
     if (!ctx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       ctx = new Ctx();
     }
     if (ctx.state === "suspended") ctx.resume();
-    if (!noiseBuf) {
-      const len = Math.floor(ctx.sampleRate * 0.2);
-      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const ch = noiseBuf.getChannelData(0);
-      for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+    if (!loadingStarted) {
+      loadingStarted = true;
+      preloadAll();
     }
+    return ctx;
+  }
+
+  function preloadAll() {
+    const urls = new Set();
+    Object.values(PACKS).forEach((p) => {
+      p.keys.forEach((u) => urls.add(u));
+      urls.add(p.space);
+      urls.add(p.enter);
+    });
+    urls.forEach(async (url) => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const arr = await res.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arr);
+        buffers.set(url, decoded);
+      } catch {}
+    });
+  }
+
+  function playBuffer(url, volume = 0.65, rateJitter = 0.025) {
+    const buf = buffers.get(url);
+    if (!buf || !ctx) return false;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = 1 + (Math.random() * 2 - 1) * rateJitter;
+    const gain = ctx.createGain();
+    gain.gain.value = volume;
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(0);
     return true;
   }
 
-  // 正常打字声（自然利落、单音不叠水声）
-  function playNormalType(subtleAccent = false) {
-    if (!ensure()) return;
-    const now = ctx.currentTime;
-
-    const src = ctx.createBufferSource();
-    src.buffer = noiseBuf;
-    const bp = ctx.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.setValueAtTime(subtleAccent ? 2800 : 2200 + Math.random() * 450, now);
-    bp.Q.setValueAtTime(1.4, now);
-
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(subtleAccent ? 0.055 : 0.045, now);
-    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.014);
-    src.connect(bp);
-    bp.connect(g);
-    g.connect(ctx.destination);
-    src.start(now);
-    src.stop(now + 0.018);
-
-    // 极轻的键帽触底微音
-    const osc = ctx.createOscillator();
-    const og = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(subtleAccent ? 540 : 340 + Math.random() * 70, now);
-    osc.frequency.exponentialRampToValueAtTime(190, now + 0.015);
-    og.gain.setValueAtTime(subtleAccent ? 0.022 : 0.018, now);
-    og.gain.exponentialRampToValueAtTime(0.0008, now + 0.018);
-    osc.connect(og);
-    og.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.02);
-  }
-
-  // 极轻水滴声（单音纯净，绝不和打字声混在一起）
-  function playSoftDrop(pitch = 520, vol = 0.032) {
-    if (!ensure()) return;
-    const now = ctx.currentTime;
+  // 极轻、极克制的单颗水滴声
+  function playSoftDrop(pitch = 520, vol = 0.026, delay = 0) {
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(pitch * 0.85, now);
-    osc.frequency.exponentialRampToValueAtTime(pitch * 1.55, now + 0.055);
+    osc.frequency.setValueAtTime(pitch * 0.86, now);
+    osc.frequency.exponentialRampToValueAtTime(pitch * 1.5, now + 0.05);
     gain.gain.setValueAtTime(0.001, now);
     gain.gain.linearRampToValueAtTime(vol, now + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.075);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.068);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.085);
+    osc.stop(now + 0.075);
   }
 
-  // 统一的敲键反馈：只播当前选中的单一声音，不再叠加两种声音
-  function playStrike(hit) {
+  function pickKeyUrl(pack, code) {
+    if (code === "Space") return pack.space;
+    if (code === "Enter" || code === "Backspace") return pack.enter;
+    let hash = 0;
+    const str = String(code || "");
+    for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+    return pack.keys[hash % pack.keys.length];
+  }
+
+  function playStrike(hit, code = "") {
     if (mode === "off") return;
-    if (mode === "typing") {
-      playNormalType(hit);
+    ensureCtx();
+
+    if (mode === "cream" || mode === "boxwhite") {
+      const pack = PACKS[mode];
+      const url = pickKeyUrl(pack, code);
+      const vol = mode === "cream" ? 0.72 : 0.58;
+      playBuffer(url, vol, 0.022);
+      // 钓中鱼时只在落水瞬间补一丝极微弱的轻水滴，几乎像呼吸，绝不抢戏
+      if (hit) playSoftDrop(660, 0.015, 0.08);
       return;
     }
-    // 纯水声模式：敲空极轻一滴，钓中微微亮一点点，都很克制
-    playSoftDrop(hit ? 640 : 460, hit ? 0.034 : 0.022);
+
+    // 纯水滴模式
+    playSoftDrop(hit ? 640 : 470, hit ? 0.032 : 0.02, 0);
   }
 
   function playPlop() {
     if (mode === "off") return;
-    if (mode === "typing") {
-      playNormalType(false);
-    } else {
-      playSoftDrop(480, 0.026);
-    }
+    ensureCtx();
+    playSoftDrop(490, 0.022, 0);
   }
 
   function cycleMode() {
-    const order = ["typing", "water", "off"];
+    const order = ["cream", "boxwhite", "water", "off"];
     mode = order[(order.indexOf(mode) + 1) % order.length];
+    if (mode !== "off") {
+      ensureCtx();
+      // 切换时轻试一声当前轴体/水滴，立刻听出区别
+      setTimeout(() => playStrike(false, "KeyF"), 40);
+    }
     return mode;
   }
 
   function getLabel() {
-    if (mode === "typing") return "声音：打字";
+    if (mode === "cream") return "声音：奶油轴";
+    if (mode === "boxwhite") return "声音：白轴";
     if (mode === "water") return "声音：水滴";
     return "声音：关";
   }
+
+  // 页面加载后预热一次，首次交互后自动解码
+  window.addEventListener("pointerdown", () => { if (mode !== "off") ensureCtx(); }, { once: true });
+  window.addEventListener("keydown", () => { if (mode !== "off") ensureCtx(); }, { once: true });
 
   return { playStrike, playPlop, cycleMode, getLabel };
 })();

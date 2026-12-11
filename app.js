@@ -76,7 +76,7 @@
     const r = el.getBoundingClientRect();
     const keyInfo = { code, cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width, h: r.height };
     const result = water.tryCatchAtKey(keyInfo);
-    audio.playStrike(result.hit);
+    audio.playStrike(result.hit, code);
 
     if (result.hit) {
       const word = pickWord(result.kind);
