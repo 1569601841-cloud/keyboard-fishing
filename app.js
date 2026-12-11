@@ -58,7 +58,7 @@
   let isMobileMode = null;
 
   function renderKeyboard(force = false) {
-    const nextMobile = window.innerWidth <= 768;
+    const nextMobile = window.matchMedia("(max-width: 640px) and (pointer: coarse)").matches;
     if (!force && nextMobile === isMobileMode) return;
     isMobileMode = nextMobile;
 

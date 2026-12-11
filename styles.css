@@ -210,8 +210,8 @@ html, body {
 }
 .modal-btn.primary { background: #1d5469; border-color: #1d5469; color: #fff; }
 
-/* === 手机竖屏适配（桌面端 >768px 完全不变） === */
-@media (max-width: 768px) {
+/* === 仅真手机触屏竖屏生效（电脑端无论窗口宽窄均 100% 保持原样） === */
+@media (max-width: 640px) and (pointer: coarse) {
   .page {
     padding: max(18px, env(safe-area-inset-top)) 8px max(18px, env(safe-area-inset-bottom));
     justify-content: flex-start;
