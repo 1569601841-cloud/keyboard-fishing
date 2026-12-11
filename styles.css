@@ -213,29 +213,29 @@ html, body {
 /* === 仅真手机触屏竖屏生效（电脑端无论窗口宽窄均 100% 保持原样） === */
 @media (max-width: 640px) and (pointer: coarse) {
   .page {
-    padding: max(18px, env(safe-area-inset-top)) 8px max(18px, env(safe-area-inset-bottom));
+    padding: max(64px, 10vh) 8px max(22px, env(safe-area-inset-bottom));
     justify-content: flex-start;
   }
 
   .top-bar {
     order: 1;
     width: 100%;
-    margin-top: 4px;
-    margin-bottom: 12px;
-    gap: 8px;
+    margin-top: 4vh;
+    margin-bottom: 18px;
+    gap: 10px;
     padding: 0 6px;
   }
 
-  .brand { font-size: 26px; }
-  .basket-empty { font-size: 12px; text-align: center; line-height: 1.55; padding: 0 6px; }
+  .brand { font-size: 28px; }
+  .basket-empty { font-size: 12.5px; text-align: center; line-height: 1.6; padding: 0 8px; }
 
-  /* 手机端把操作区挪到键盘上方，紧跟词篓 */
+  /* 手机端操作区紧跟词篓，往下沉到上半屏舒适视觉重心 */
   .bottom-bar {
     order: 2;
     width: 100%;
-    margin-top: 2px;
-    margin-bottom: 14px;
-    gap: 10px;
+    margin-top: 6px;
+    margin-bottom: 20px;
+    gap: 12px;
     padding: 0 6px;
   }
 
