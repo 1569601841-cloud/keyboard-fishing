@@ -25,6 +25,36 @@
   let catches = [];
   let keyRectsCache = [];
 
+  // AI 活水词塘：后台源源不断补充全新两字词，与本地底库混合，敲键 0 延迟
+  const aiQueue = { silver: [], koi: [], ink: [] };
+  const recentHistory = [];
+  let refilling = false;
+
+  async function refillAiWords() {
+    if (refilling) return;
+    refilling = true;
+    try {
+      const resp = await fetch("/api/words", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ exclude: recentHistory.slice(-40) })
+      });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      ["silver", "koi", "ink"].forEach((k) => {
+        if (Array.isArray(data[k])) {
+          data[k].forEach((w) => {
+            if (typeof w === "string" && w.length === 2 && !aiQueue[k].includes(w)) {
+              aiQueue[k].push(w);
+            }
+          });
+        }
+      });
+    } catch {} finally {
+      refilling = false;
+    }
+  }
+
   layout.forEach((row) => {
     const rowEl = document.createElement("div");
     rowEl.className = "row";
@@ -61,11 +91,33 @@
   });
 
   function pickWord(kind) {
-    const pool = wordPools[kind] || wordPools.silver;
+    const k = aiQueue[kind] ? kind : "silver";
     const used = new Set(catches.map((c) => c.text));
-    const fresh = pool.filter((w) => !used.has(w));
-    const list = fresh.length ? fresh : pool;
-    return list[Math.floor(Math.random() * list.length)];
+    let chosen = null;
+
+    // 75% 概率优先捞 AI 新鲜生成的两字词，其余混入本地经典储备词
+    if (aiQueue[k].length > 0 && Math.random() < 0.75) {
+      while (aiQueue[k].length > 0 && !chosen) {
+        const candidate = aiQueue[k].shift();
+        if (!used.has(candidate)) chosen = candidate;
+      }
+    }
+
+    if (!chosen) {
+      const pool = wordPools[k] || wordPools.silver;
+      const fresh = pool.filter((w) => !used.has(w));
+      const list = fresh.length ? fresh : pool;
+      chosen = list[Math.floor(Math.random() * list.length)];
+    }
+
+    recentHistory.push(chosen);
+    if (recentHistory.length > 60) recentHistory.shift();
+
+    // AI 新鲜词库存不足 6 个时，后台静默补充下一波
+    const totalAiLeft = aiQueue.silver.length + aiQueue.koi.length + aiQueue.ink.length;
+    if (totalAiLeft < 6) refillAiWords();
+
+    return chosen;
   }
 
   function handleStrike(code, el) {
@@ -220,4 +272,6 @@
   muteBtn.textContent = audio.getLabel();
 
   renderBasket();
+  // 页面打开后静默注入第一波 AI 两字新词
+  setTimeout(refillAiWords, 1000);
 })();

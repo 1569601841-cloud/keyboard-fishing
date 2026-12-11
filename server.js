@@ -74,7 +74,24 @@ async function askDeepSeekPoem(words) {
   };
 }
 
+const wordsHandler = require("./api/words");
+
 const server = http.createServer(async (req, res) => {
+  if (req.method === "POST" && req.url === "/api/words") {
+    let raw = "";
+    req.on("data", (chunk) => { raw += chunk; });
+    req.on("end", async () => {
+      req.body = raw;
+      res.status = (code) => { res.statusCode = code; return res; };
+      res.json = (obj) => {
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.end(JSON.stringify(obj));
+      };
+      await wordsHandler(req, res);
+    });
+    return;
+  }
+
   if (req.method === "POST" && req.url === "/api/poem") {
     let raw = "";
     req.on("data", (chunk) => { raw += chunk; });
