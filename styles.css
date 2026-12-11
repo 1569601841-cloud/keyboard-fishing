@@ -208,3 +208,87 @@ html, body {
   padding: 7px 15px; border-radius: 999px; font-size: 13px; cursor: pointer;
 }
 .modal-btn.primary { background: #1d5469; border-color: #1d5469; color: #fff; }
+
+/* === 手机竖屏适配（桌面端 >768px 完全不变） === */
+@media (max-width: 768px) {
+  .page {
+    padding: 16px 12px 24px;
+    justify-content: space-between;
+  }
+
+  .top-bar {
+    width: 100%;
+    margin-top: 0;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  .brand { font-size: 26px; }
+  .basket-empty { font-size: 12px; text-align: center; line-height: 1.55; padding: 0 8px; }
+
+  /* 窄屏横向可滑动，保持每个按键接近手机竖屏键盘的舒适方块尺寸 */
+  .keyboard-stage {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    justify-content: flex-start;
+    padding: 6px 4px;
+    scrollbar-width: none;
+  }
+  .keyboard-stage::-webkit-scrollbar { display: none; }
+
+  .keyboard-rows {
+    min-width: 560px;
+    gap: 6px;
+  }
+
+  .row { gap: 5px; }
+
+  .key {
+    height: 46px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .bottom-bar {
+    width: 100%;
+    margin-top: 14px;
+    gap: 10px;
+  }
+
+  .status-pill {
+    font-size: 12.5px;
+    padding: 6px 14px;
+    text-align: center;
+  }
+
+  .bottom-actions {
+    width: 100%;
+    gap: 8px;
+  }
+
+  /* 「已摸到 X / 5 个词」单独占一行 */
+  .meta-count {
+    flex-basis: 100%;
+    text-align: center;
+    margin: 0 0 2px;
+    font-size: 12.5px;
+  }
+
+  .pill-btn {
+    padding: 7px 14px;
+    font-size: 12.5px;
+  }
+
+  .pill-btn.accent {
+    padding: 8px 18px;
+    font-size: 13px;
+  }
+
+  .modal-card {
+    padding: 22px 20px 18px;
+    max-height: 82vh;
+    overflow-y: auto;
+  }
+}

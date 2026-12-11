@@ -82,8 +82,15 @@
     });
   }
 
+  const keyboardStage = document.querySelector(".keyboard-stage");
   refreshKeyRects();
+  // 手机窄屏时默认居中到字母区，左右滑动同步更新鱼群与钢笔鱼钩坐标
+  if (keyboardStage && keyboardStage.scrollWidth > keyboardStage.clientWidth) {
+    keyboardStage.scrollLeft = (keyboardStage.scrollWidth - keyboardStage.clientWidth) / 2;
+    refreshKeyRects();
+  }
   window.addEventListener("resize", refreshKeyRects);
+  if (keyboardStage) keyboardStage.addEventListener("scroll", refreshKeyRects, { passive: true });
 
   const water = window.createWaterScene(pondCanvas, rigCanvas, () => keyRectsCache);
   water.start((activeCodes) => {
