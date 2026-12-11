@@ -20,7 +20,7 @@
   const copyPoemBtn = document.getElementById("copyPoemBtn");
   const releaseAfterPoemBtn = document.getElementById("releaseAfterPoemBtn");
 
-  const MAX_WORDS = 8;
+  const MAX_WORDS = 5;
   const keyMap = new Map();
   let catches = [];
   let keyRectsCache = [];
