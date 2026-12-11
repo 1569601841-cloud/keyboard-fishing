@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>在键盘里钓鱼</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="pondCanvas" class="pond-canvas"></canvas>
+
+  <main class="page">
+    <!-- 顶部极简：只有标题与摸上来的字词 -->
+    <header class="top-bar">
+      <div class="brand">在键盘里钓鱼</div>
+      <div id="basket" class="basket"></div>
+    </header>
+
+    <!-- 正中：沉在水面下的隐约键盘 -->
+    <section class="keyboard-stage" aria-label="水面下的键盘">
+      <div id="keyboardRows" class="keyboard-rows"></div>
+    </section>
+
+    <!-- 底部：状态提示 + 所有操作按钮（合成诗歌、放生、AI设置、声音） -->
+    <footer class="bottom-bar">
+      <div id="statusText" class="status-pill">看准水底的鱼游进哪个键位正中，直接敲下它</div>
+      <div class="bottom-actions">
+        <span id="countText" class="meta-count">已摸到 0 个词</span>
+        <button id="poemBtn" class="pill-btn accent" style="display:none;">把鱼写成诗</button>
+        <button id="releaseBtn" class="pill-btn" style="display:none;">放回水里</button>
+        <button id="aiSettingBtn" class="pill-btn">AI 写诗设置</button>
+        <button id="muteBtn" class="pill-btn">声音：开</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="popLayer" class="pop-layer"></div>
+  <canvas id="rigCanvas" class="rig-canvas"></canvas>
+
+  <!-- 现代诗卡片弹窗 -->
+  <div id="cardModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-meta">
+        <span id="poemTitle" class="modal-title">水里捞上来的诗</span>
+        <span id="poemSource" class="modal-badge"></span>
+      </div>
+      <div id="poemText" class="poem-text"></div>
+      <div id="poemWords" class="poem-words"></div>
+      <div class="modal-actions">
+        <button id="copyPoemBtn" class="modal-btn">复制诗句</button>
+        <button id="releaseAfterPoemBtn" class="modal-btn primary">把鱼放回水里</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻巧 AI Key 设置弹窗（仅存于本机浏览器，不上传） -->
+  <div id="aiModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-meta">
+        <span class="modal-title">接入 DeepSeek 写现代诗</span>
+        <span class="modal-badge">仅存本机浏览器</span>
+      </div>
+      <p class="ai-desc">在线版直接填一次 DeepSeek API Key 即可调用真实模型写诗（本地启动服务时会自动免填）。</p>
+      <input id="apiKeyInput" class="ai-input" type="password" placeholder="sk-..." autocomplete="off" />
+      <div class="modal-actions">
+        <button id="clearKeyBtn" class="modal-btn">清除</button>
+        <button id="closeAiBtn" class="modal-btn">取消</button>
+        <button id="saveKeyBtn" class="modal-btn primary">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./pools.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./water.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
