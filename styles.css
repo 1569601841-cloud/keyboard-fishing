@@ -228,25 +228,26 @@ html, body {
   .brand { font-size: 26px; }
   .basket-empty { font-size: 12px; text-align: center; line-height: 1.55; padding: 0 6px; }
 
-  /* 一屏完整显示全部键盘，收拢键距保持紧凑方块感 */
+  /* 手机专属 4 行原生键盘比例：大键好按、一屏全显 */
   .keyboard-stage {
     width: 100%;
     justify-content: center;
-    padding: 0;
+    padding: 0 2px;
   }
 
   .keyboard-rows {
     width: 100%;
-    gap: 4px;
+    gap: 9px;
   }
 
-  .row { gap: 2.5px; }
+  .row { gap: 5px; }
+  .row.mobile-row-indent { padding: 0 4.6%; }
 
   .key {
-    height: clamp(28px, 7.6vw, 38px);
-    border-radius: 6px;
-    font-size: clamp(8.5px, 2.5vw, 11px);
-    letter-spacing: 0;
+    height: clamp(44px, 6.4vh, 56px);
+    border-radius: 9px;
+    font-size: 15px;
+    letter-spacing: 0.02em;
     white-space: nowrap;
     padding: 0;
   }

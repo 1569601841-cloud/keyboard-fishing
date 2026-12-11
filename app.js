@@ -1,5 +1,5 @@
 (() => {
-  const { layout, wordPools } = window.FISHING_DATA;
+  const { layout, mobileLayout, wordPools } = window.FISHING_DATA;
   const audio = window.FISHING_AUDIO;
 
   const pondCanvas = document.getElementById("pondCanvas");
@@ -55,24 +55,37 @@
     }
   }
 
-  layout.forEach((row) => {
-    const rowEl = document.createElement("div");
-    rowEl.className = "row";
-    row.forEach((k) => {
-      const el = document.createElement("div");
-      el.className = "key" + (k.isEnter ? " enter-key" : "");
-      el.style.setProperty("--u", k.u || 1);
-      el.textContent = k.label;
-      el.dataset.code = k.code;
-      el.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        handleStrike(k.code, el);
+  let isMobileMode = null;
+
+  function renderKeyboard(force = false) {
+    const nextMobile = window.innerWidth <= 768;
+    if (!force && nextMobile === isMobileMode) return;
+    isMobileMode = nextMobile;
+
+    keyboardRows.innerHTML = "";
+    keyMap.clear();
+    const activeLayout = nextMobile && mobileLayout ? mobileLayout : layout;
+
+    activeLayout.forEach((row, rIdx) => {
+      const rowEl = document.createElement("div");
+      rowEl.className = "row" + (nextMobile && rIdx === 1 ? " mobile-row-indent" : "");
+      row.forEach((k) => {
+        const el = document.createElement("div");
+        el.className = "key" + (k.isEnter ? " enter-key" : "");
+        el.style.setProperty("--u", k.u || 1);
+        el.textContent = k.label;
+        el.dataset.code = k.code;
+        el.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          handleStrike(k.code, el);
+        });
+        rowEl.appendChild(el);
+        keyMap.set(k.code, el);
       });
-      rowEl.appendChild(el);
-      keyMap.set(k.code, el);
+      keyboardRows.appendChild(rowEl);
     });
-    keyboardRows.appendChild(rowEl);
-  });
+    refreshKeyRects();
+  }
 
   function refreshKeyRects() {
     keyRectsCache = [];
@@ -82,8 +95,11 @@
     });
   }
 
-  refreshKeyRects();
-  window.addEventListener("resize", refreshKeyRects);
+  renderKeyboard(true);
+  window.addEventListener("resize", () => {
+    renderKeyboard(false);
+    refreshKeyRects();
+  });
 
   // 彻底阻止移动端（尤其 iOS Safari / 微信浏览器）连点按键时触发双击放大
   let lastTouchEnd = 0;

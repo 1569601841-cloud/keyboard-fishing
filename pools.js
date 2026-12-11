@@ -42,6 +42,33 @@ window.FISHING_DATA = {
     ]
   ],
 
+  // 手机竖屏专属：标准 4 行手机原生键盘布局（10 列大键，拇指好按）
+  mobileLayout: [
+    [
+      { label: "Q", code: "KeyQ" }, { label: "W", code: "KeyW" }, { label: "E", code: "KeyE" },
+      { label: "R", code: "KeyR" }, { label: "T", code: "KeyT" }, { label: "Y", code: "KeyY" },
+      { label: "U", code: "KeyU" }, { label: "I", code: "KeyI" }, { label: "O", code: "KeyO" },
+      { label: "P", code: "KeyP" }
+    ],
+    [
+      { label: "A", code: "KeyA" }, { label: "S", code: "KeyS" }, { label: "D", code: "KeyD" },
+      { label: "F", code: "KeyF" }, { label: "G", code: "KeyG" }, { label: "H", code: "KeyH" },
+      { label: "J", code: "KeyJ" }, { label: "K", code: "KeyK" }, { label: "L", code: "KeyL" }
+    ],
+    [
+      { label: "⇧", code: "ShiftLeft", u: 1.35 },
+      { label: "Z", code: "KeyZ" }, { label: "X", code: "KeyX" }, { label: "C", code: "KeyC" },
+      { label: "V", code: "KeyV" }, { label: "B", code: "KeyB" }, { label: "N", code: "KeyN" },
+      { label: "M", code: "KeyM" },
+      { label: "⌫", code: "Backspace", u: 1.35 }
+    ],
+    [
+      { label: "123", code: "Digit1", u: 1.9 },
+      { label: "空格", code: "Space", u: 5.2 },
+      { label: "换行", code: "Enter", u: 2.3, isEnter: true }
+    ]
+  ],
+
   // 严格 ≤ 2 字：一半现代诗常用经典意象词 + 一半日常器物与轻巧发散词
   wordPools: {
     silver: [
