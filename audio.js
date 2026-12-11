@@ -1,6 +1,6 @@
 window.FISHING_AUDIO = (() => {
   let ctx = null;
-  // 声音模式：'cream'（奶油轴麻将音）| 'boxwhite'（凯华白轴）| 'water'（轻水滴）| 'off'（关）
+  // 声音模式：'cream'（奶油轴）| 'boxwhite'（白轴）| 'tick'（极简轻叩）| 'water'（水滴）| 'off'（关）
   let mode = "cream";
   const buffers = new Map();
   let loadingStarted = false;
@@ -29,8 +29,39 @@ window.FISHING_AUDIO = (() => {
       ],
       space: "./sounds/boxwhite/enter.mp3",
       enter: "./sounds/boxwhite/enter.mp3"
+    },
+    tick: {
+      keys: ["./sounds/tick/key.wav"],
+      space: "./sounds/tick/space.wav",
+      enter: "./sounds/tick/enter.wav"
     }
   };
+
+  // 自动响度归一化：只统计有效发声段 RMS，把所有不同轴体与按键切片拉齐到同一舒适音量
+  function normalizeBuffer(buf, targetRms = 0.085) {
+    let sumSq = 0;
+    let activeCount = 0;
+    let peak = 0;
+    for (let c = 0; c < buf.numberOfChannels; c++) {
+      const data = buf.getChannelData(c);
+      for (let i = 0; i < data.length; i++) {
+        const a = Math.abs(data[i]);
+        if (a > peak) peak = a;
+        if (a > 0.008) {
+          sumSq += a * a;
+          activeCount++;
+        }
+      }
+    }
+    if (!activeCount || peak === 0) return buf;
+    const rms = Math.sqrt(sumSq / activeCount);
+    const scale = Math.min(targetRms / rms, 0.85 / peak);
+    for (let c = 0; c < buf.numberOfChannels; c++) {
+      const data = buf.getChannelData(c);
+      for (let i = 0; i < data.length; i++) data[i] *= scale;
+    }
+    return buf;
+  }
 
   function ensureCtx() {
     if (!ctx) {
@@ -58,12 +89,12 @@ window.FISHING_AUDIO = (() => {
         if (!res.ok) return;
         const arr = await res.arrayBuffer();
         const decoded = await ctx.decodeAudioData(arr);
-        buffers.set(url, decoded);
+        buffers.set(url, normalizeBuffer(decoded, 0.085));
       } catch {}
     });
   }
 
-  function playBuffer(url, volume = 0.65, rateJitter = 0.025) {
+  function playBuffer(url, volume = 0.72, rateJitter = 0.022) {
     const buf = buffers.get(url);
     if (!buf || !ctx) return false;
     const src = ctx.createBufferSource();
@@ -77,22 +108,22 @@ window.FISHING_AUDIO = (() => {
     return true;
   }
 
-  // 极轻、极克制的单颗水滴声
-  function playSoftDrop(pitch = 520, vol = 0.026, delay = 0) {
+  // 与真实轴体响度对齐的温润水滴声
+  function playSoftDrop(pitch = 520, vol = 0.085, delay = 0) {
     if (!ctx) return;
     const now = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "sine";
     osc.frequency.setValueAtTime(pitch * 0.86, now);
-    osc.frequency.exponentialRampToValueAtTime(pitch * 1.5, now + 0.05);
+    osc.frequency.exponentialRampToValueAtTime(pitch * 1.52, now + 0.055);
     gain.gain.setValueAtTime(0.001, now);
     gain.gain.linearRampToValueAtTime(vol, now + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.068);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.075);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.075);
+    osc.stop(now + 0.085);
   }
 
   function pickKeyUrl(pack, code) {
@@ -108,32 +139,29 @@ window.FISHING_AUDIO = (() => {
     if (mode === "off") return;
     ensureCtx();
 
-    if (mode === "cream" || mode === "boxwhite") {
-      const pack = PACKS[mode];
-      const url = pickKeyUrl(pack, code);
-      const vol = mode === "cream" ? 0.72 : 0.58;
-      playBuffer(url, vol, 0.022);
-      // 钓中鱼时只在落水瞬间补一丝极微弱的轻水滴，几乎像呼吸，绝不抢戏
-      if (hit) playSoftDrop(660, 0.015, 0.08);
+    if (PACKS[mode]) {
+      const url = pickKeyUrl(PACKS[mode], code);
+      playBuffer(url, 0.72, mode === "tick" ? 0.035 : 0.022);
+      // 钓中鱼时极微弱的水珠提示，绝不突兀
+      if (hit) playSoftDrop(660, 0.022, 0.075);
       return;
     }
 
-    // 纯水滴模式
-    playSoftDrop(hit ? 640 : 470, hit ? 0.032 : 0.02, 0);
+    // 纯水滴模式（响度已与机械轴拉齐）
+    playSoftDrop(hit ? 640 : 480, hit ? 0.09 : 0.068, 0);
   }
 
   function playPlop() {
     if (mode === "off") return;
     ensureCtx();
-    playSoftDrop(490, 0.022, 0);
+    playSoftDrop(500, 0.06, 0);
   }
 
   function cycleMode() {
-    const order = ["cream", "boxwhite", "water", "off"];
+    const order = ["cream", "boxwhite", "tick", "water", "off"];
     mode = order[(order.indexOf(mode) + 1) % order.length];
     if (mode !== "off") {
       ensureCtx();
-      // 切换时轻试一声当前轴体/水滴，立刻听出区别
       setTimeout(() => playStrike(false, "KeyF"), 40);
     }
     return mode;
@@ -142,11 +170,11 @@ window.FISHING_AUDIO = (() => {
   function getLabel() {
     if (mode === "cream") return "声音：奶油轴";
     if (mode === "boxwhite") return "声音：白轴";
+    if (mode === "tick") return "声音：轻叩";
     if (mode === "water") return "声音：水滴";
     return "声音：关";
   }
 
-  // 页面加载后预热一次，首次交互后自动解码
   window.addEventListener("pointerdown", () => { if (mode !== "off") ensureCtx(); }, { once: true });
   window.addEventListener("keydown", () => { if (mode !== "off") ensureCtx(); }, { once: true });
 
