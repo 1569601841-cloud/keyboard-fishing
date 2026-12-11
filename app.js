@@ -70,17 +70,16 @@
 
   function handleStrike(code, el) {
     if (!el) return;
-    audio.playKeyTap();
     el.classList.add("pressed");
     setTimeout(() => el.classList.remove("pressed"), 120);
 
     const r = el.getBoundingClientRect();
     const keyInfo = { code, cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width, h: r.height };
     const result = water.tryCatchAtKey(keyInfo);
+    audio.playStrike(result.hit);
 
     if (result.hit) {
       const word = pickWord(result.kind);
-      audio.playCatch(result.kind !== "silver");
       const pop = document.createElement("div");
       pop.className = "pop-word";
       pop.textContent = word;
@@ -106,7 +105,6 @@
           : `摸到了「${word}」，继续看准水底的鱼敲下去`;
       }
     } else {
-      audio.playSpook();
       statusText.textContent = "差一点，敲空了，水底的鱼被吓跑了";
     }
   }
@@ -216,8 +214,10 @@
   });
 
   muteBtn.addEventListener("click", () => {
-    muteBtn.textContent = audio.toggleMute() ? "声音：关" : "声音：开";
+    audio.cycleMode();
+    muteBtn.textContent = audio.getLabel();
   });
+  muteBtn.textContent = audio.getLabel();
 
   renderBasket();
 })();
