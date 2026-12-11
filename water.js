@@ -92,19 +92,14 @@ window.createWaterScene = function createWaterScene(pondCanvas, rigCanvas, getKe
     if (hitIdx >= 0) {
       const caught = fishes.splice(hitIdx, 1)[0];
       activeHook = {
-        x: keyInfo.cx, targetY: keyInfo.cy, y: -24,
+        x: keyInfo.cx, targetY: keyInfo.cy, y: -28,
         phase: "drop", t: 0, hit: true, caughtKind: caught.kind
       };
-      spawnRipple(keyInfo.cx, keyInfo.cy, 88, 1.55, 0.74);
-      spawnRipple(keyInfo.cx, keyInfo.cy, 44, 0.9, 0.36, "20, 44, 58"); // 极淡墨晕
-      spawnSplash(keyInfo.cx, keyInfo.cy, 13);
       setTimeout(() => { if (fishes.length < 10) fishes.push(createFish()); }, 1400 + Math.random() * 1400);
       return { hit: true, kind: caught.kind };
     }
 
-    activeHook = { x: keyInfo.cx, targetY: keyInfo.cy, y: -24, phase: "drop", t: 0, hit: false, caughtKind: null };
-    spawnRipple(keyInfo.cx, keyInfo.cy, 62, 1.35, 0.5);
-    spawnSplash(keyInfo.cx, keyInfo.cy, 5);
+    activeHook = { x: keyInfo.cx, targetY: keyInfo.cy, y: -28, phase: "drop", t: 0, hit: false, caughtKind: null };
     fishes.forEach((f) => {
       const dx = f.x - keyInfo.cx, dy = f.y - keyInfo.cy;
       if (Math.hypot(dx, dy) < 185) {
@@ -324,18 +319,26 @@ window.createWaterScene = function createWaterScene(pondCanvas, rigCanvas, getKe
     rCtx.clearRect(0, 0, W, H);
     if (activeHook) {
       if (activeHook.phase === "drop") {
-        activeHook.y += (activeHook.targetY - activeHook.y) * 0.34 + 10;
+        activeHook.y += (activeHook.targetY - activeHook.y) * 0.14 + 3.2;
         if (activeHook.y >= activeHook.targetY) {
           activeHook.y = activeHook.targetY;
           activeHook.phase = "hold";
           activeHook.t = 0;
+          if (activeHook.hit) {
+            spawnRipple(activeHook.x, activeHook.targetY, 88, 1.45, 0.74);
+            spawnRipple(activeHook.x, activeHook.targetY, 44, 0.85, 0.36, "20, 44, 58");
+            spawnSplash(activeHook.x, activeHook.targetY, 13);
+          } else {
+            spawnRipple(activeHook.x, activeHook.targetY, 62, 1.25, 0.5);
+            spawnSplash(activeHook.x, activeHook.targetY, 5);
+          }
         }
       } else if (activeHook.phase === "hold") {
         activeHook.t += 1;
-        if (activeHook.t > (activeHook.hit ? 10 : 7)) activeHook.phase = "lift";
+        if (activeHook.t > (activeHook.hit ? 22 : 15)) activeHook.phase = "lift";
       } else {
-        activeHook.y -= activeHook.hit ? 14 : 18;
-        if (activeHook.y < -60) activeHook = null;
+        activeHook.y -= activeHook.hit ? 6.5 : 9.5;
+        if (activeHook.y < -64) activeHook = null;
       }
       if (activeHook) {
         const showFish = activeHook.hit && activeHook.phase !== "drop" ? activeHook.caughtKind : null;

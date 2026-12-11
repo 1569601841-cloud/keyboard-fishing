@@ -61,26 +61,26 @@ html, body {
 .catch-chip.koi { background: rgba(255, 244, 238, 0.9); color: #7a2d1c; border-color: rgba(248, 198, 180, 0.65); }
 .catch-chip.ink { background: rgba(16, 48, 62, 0.78); color: #e2f6ff; border-color: rgba(162, 226, 246, 0.36); }
 
-/* 键盘稳居湖面正中：紧凑比例，左右留出舒展湖面 */
+/* 键盘稳居湖面正中：适中比例，左右留出舒展湖面 */
 .keyboard-stage {
-  width: min(720px, 80vw);
+  width: min(830px, 87vw);
   display: flex; align-items: center; justify-content: center;
   padding: 4px 0;
 }
 
 .keyboard-rows {
-  width: 100%; display: flex; flex-direction: column; gap: clamp(6px, 0.95vw, 10px);
+  width: 100%; display: flex; flex-direction: column; gap: clamp(7px, 1.1vw, 11px);
 }
 
-.row { display: flex; gap: clamp(5px, 0.8vw, 8px); width: 100%; }
+.row { display: flex; gap: clamp(6px, 0.95vw, 10px); width: 100%; }
 
 .key {
   flex: var(--u, 1) 1 0;
-  height: clamp(36px, 5.2vh, 46px);
+  height: clamp(41px, 5.9vh, 52px);
   border-radius: 9px;
   position: relative;
   display: flex; align-items: center; justify-content: center;
-  font-size: clamp(10.5px, 0.95vw, 12px);
+  font-size: clamp(11px, 1vw, 12.5px);
   font-weight: 400; letter-spacing: 0.04em;
   color: rgba(226, 247, 255, 0.46);
   text-shadow: 0 1px 4px rgba(8, 28, 38, 0.35);
