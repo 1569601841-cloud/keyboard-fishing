@@ -4,8 +4,8 @@
   --water-deep: #112d3b;
   --ui-ink: #edf8fb;
   --ui-muted: rgba(218, 240, 248, 0.74);
-  --playful: "ZCOOL XiaoWei", "Yuppy SC", "Kaiti SC", "STKaiti", serif;
-  --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --playful: "Yuppy SC", "Kaiti SC", "STKaiti", "Songti SC", serif;
+  --serif: "Songti SC", "STSong", "PingFang SC", Georgia, serif;
   --sans: "Yuanti SC", "Hiragino Maru Gothic ProN", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
 }
 
@@ -65,9 +65,9 @@ html, body {
 .catch-chip.koi { background: rgba(255, 244, 238, 0.9); color: #7a2d1c; border-color: rgba(248, 198, 180, 0.65); }
 .catch-chip.ink { background: rgba(16, 48, 62, 0.78); color: #e2f6ff; border-color: rgba(162, 226, 246, 0.36); }
 
-/* 键盘稳居湖面正中：超大舒展版，几乎铺满主舞台 */
+/* 键盘稳居湖面正中：复刻图一黄金比例，左右各留舒展湖面 */
 .keyboard-stage {
-  width: min(1240px, 96vw);
+  width: min(1100px, 78vw);
   display: flex; align-items: center; justify-content: center;
   padding: 0;
 }
