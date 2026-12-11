@@ -26,9 +26,17 @@ window.createWaterScene = function createWaterScene(pondCanvas, rigCanvas, getKe
     return "silver";
   }
 
-  function pickTargetKey(kind) {
+  function pickTargetPoint(kind) {
     const rects = getKeyRects();
-    if (!rects.length) return { cx: W * 0.5, cy: H * 0.72, code: null };
+    // 约 35% 的概率游向键盘之外的开阔湖面（上方、左右、角落），其余游进键位正中
+    if (!rects.length || Math.random() < 0.35) {
+      const margin = 45;
+      return {
+        cx: margin + Math.random() * Math.max(100, W - margin * 2),
+        cy: margin + Math.random() * Math.max(100, H - margin * 2),
+        code: null
+      };
+    }
     if (kind === "ink") {
       const deep = rects.filter((k) => k.code === "Enter" || k.code === "Space");
       if (deep.length && Math.random() < 0.55) return deep[Math.floor(Math.random() * deep.length)];
@@ -36,17 +44,27 @@ window.createWaterScene = function createWaterScene(pondCanvas, rigCanvas, getKe
     return rects[Math.floor(Math.random() * rects.length)];
   }
 
+  function randomEdgeSpawn() {
+    const edge = Math.floor(Math.random() * 4);
+    const pad = 42;
+    if (edge === 0) return { x: -pad, y: H * (0.1 + Math.random() * 0.8) };
+    if (edge === 1) return { x: W + pad, y: H * (0.1 + Math.random() * 0.8) };
+    if (edge === 2) return { x: W * (0.1 + Math.random() * 0.8), y: -pad };
+    return { x: W * (0.1 + Math.random() * 0.8), y: H + pad };
+  }
+
   function createFish(spawnX, spawnY) {
     const kind = pickFishKind();
-    const target = pickTargetKey(kind);
-    const x = spawnX ?? (Math.random() < 0.5 ? -20 : W + 20);
-    const y = spawnY ?? (H * (0.48 + Math.random() * 0.4));
+    const target = pickTargetPoint(kind);
+    const edgePos = randomEdgeSpawn();
+    const x = spawnX ?? edgePos.x;
+    const y = spawnY ?? edgePos.y;
     return {
       kind, x, y,
       tx: target.cx, ty: target.cy, targetCode: target.code,
       angle: Math.atan2(target.cy - y, target.cx - x),
-      speed: kind === "koi" ? 1.42 : kind === "ink" ? 0.78 : 1.0,
-      size: kind === "koi" ? 15 : kind === "ink" ? 16 : 12.5,
+      speed: kind === "koi" ? 1.48 : kind === "ink" ? 0.82 : 1.05,
+      size: kind === "koi" ? 15.5 : kind === "ink" ? 16.5 : 13,
       phase: Math.random() * Math.PI * 2,
       dwell: 0,
       spooked: 0
@@ -55,9 +73,11 @@ window.createWaterScene = function createWaterScene(pondCanvas, rigCanvas, getKe
 
   function initFishes() {
     fishes.length = 0;
-    for (let i = 0; i < 9; i++) {
-      const k = pickTargetKey("silver");
-      fishes.push(createFish(k.cx + (Math.random() - 0.5) * 140, k.cy + (Math.random() - 0.5) * 80));
+    // 所有鱼均从屏幕四边外分批游入，绝不凭空出现
+    for (let i = 0; i < 12; i++) {
+      setTimeout(() => {
+        if (fishes.length < 13) fishes.push(createFish());
+      }, i * 320);
     }
   }
 
@@ -95,7 +115,7 @@ window.createWaterScene = function createWaterScene(pondCanvas, rigCanvas, getKe
         x: keyInfo.cx, targetY: keyInfo.cy, y: -28,
         phase: "drop", t: 0, hit: true, caughtKind: caught.kind
       };
-      setTimeout(() => { if (fishes.length < 10) fishes.push(createFish()); }, 1400 + Math.random() * 1400);
+      setTimeout(() => { if (fishes.length < 13) fishes.push(createFish()); }, 1100 + Math.random() * 1400);
       return { hit: true, kind: caught.kind };
     }
 
@@ -259,7 +279,7 @@ window.createWaterScene = function createWaterScene(pondCanvas, rigCanvas, getKe
         f.x += Math.cos(f.angle) * 3.4;
         f.y += Math.sin(f.angle) * 3.4;
         if (f.spooked === 0) {
-          const next = pickTargetKey(f.kind);
+          const next = pickTargetPoint(f.kind);
           f.tx = next.cx; f.ty = next.cy; f.targetCode = next.code;
         }
       } else if (f.dwell > 0) {
@@ -268,13 +288,15 @@ window.createWaterScene = function createWaterScene(pondCanvas, rigCanvas, getKe
         f.y += (f.ty - f.y) * 0.06;
         if (f.targetCode) activeCodes.add(f.targetCode);
         if (f.dwell <= 0) {
-          const next = pickTargetKey(f.kind);
+          const next = pickTargetPoint(f.kind);
           f.tx = next.cx; f.ty = next.cy; f.targetCode = next.code;
         }
       } else {
         const dx = f.tx - f.x, dy = f.ty - f.y;
-        if (Math.hypot(dx, dy) < 10) {
-          f.dwell = f.kind === "koi" ? 75 + Math.random() * 55 : 105 + Math.random() * 75;
+        if (Math.hypot(dx, dy) < 12) {
+          f.dwell = f.targetCode
+            ? (f.kind === "koi" ? 75 + Math.random() * 55 : 105 + Math.random() * 75)
+            : (25 + Math.random() * 30);
         } else {
           const desired = Math.atan2(dy, dx);
           let diff = desired - f.angle;
