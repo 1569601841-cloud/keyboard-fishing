@@ -9,10 +9,11 @@
   --sans: "MiSans", "Source Han Sans SC", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-* { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+* { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 html, body {
   margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  touch-action: manipulation;
   background: radial-gradient(ellipse at 32% 18%, var(--water-shallow) 0%, var(--water-mid) 52%, var(--water-deep) 100%);
   color: var(--ui-ink); font-family: var(--sans);
 }
@@ -212,49 +213,49 @@ html, body {
 /* === 手机竖屏适配（桌面端 >768px 完全不变） === */
 @media (max-width: 768px) {
   .page {
-    padding: 16px 12px 24px;
+    padding: 18px 6px 26px;
     justify-content: space-between;
   }
 
   .top-bar {
     width: 100%;
     margin-top: 0;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     gap: 8px;
+    padding: 0 6px;
   }
 
   .brand { font-size: 26px; }
-  .basket-empty { font-size: 12px; text-align: center; line-height: 1.55; padding: 0 8px; }
+  .basket-empty { font-size: 12px; text-align: center; line-height: 1.55; padding: 0 6px; }
 
-  /* 窄屏横向可滑动，保持每个按键接近手机竖屏键盘的舒适方块尺寸 */
+  /* 一屏完整显示全部键盘，收拢键距保持紧凑方块感 */
   .keyboard-stage {
     width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    justify-content: flex-start;
-    padding: 6px 4px;
-    scrollbar-width: none;
+    justify-content: center;
+    padding: 0;
   }
-  .keyboard-stage::-webkit-scrollbar { display: none; }
 
   .keyboard-rows {
-    min-width: 560px;
-    gap: 6px;
+    width: 100%;
+    gap: 4px;
   }
 
-  .row { gap: 5px; }
+  .row { gap: 2.5px; }
 
   .key {
-    height: 46px;
-    border-radius: 8px;
-    font-size: 12px;
+    height: clamp(28px, 7.6vw, 38px);
+    border-radius: 6px;
+    font-size: clamp(8.5px, 2.5vw, 11px);
+    letter-spacing: 0;
+    white-space: nowrap;
+    padding: 0;
   }
 
   .bottom-bar {
     width: 100%;
-    margin-top: 14px;
+    margin-top: 12px;
     gap: 10px;
+    padding: 0 6px;
   }
 
   .status-pill {

@@ -82,15 +82,19 @@
     });
   }
 
-  const keyboardStage = document.querySelector(".keyboard-stage");
   refreshKeyRects();
-  // 手机窄屏时默认居中到字母区，左右滑动同步更新鱼群与钢笔鱼钩坐标
-  if (keyboardStage && keyboardStage.scrollWidth > keyboardStage.clientWidth) {
-    keyboardStage.scrollLeft = (keyboardStage.scrollWidth - keyboardStage.clientWidth) / 2;
-    refreshKeyRects();
-  }
   window.addEventListener("resize", refreshKeyRects);
-  if (keyboardStage) keyboardStage.addEventListener("scroll", refreshKeyRects, { passive: true });
+
+  // 彻底阻止移动端（尤其 iOS Safari / 微信浏览器）连点按键时触发双击放大
+  let lastTouchEnd = 0;
+  document.addEventListener("touchend", (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 320 && !e.target.closest(".poem-text")) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+  document.addEventListener("gesturestart", (e) => e.preventDefault());
 
   const water = window.createWaterScene(pondCanvas, rigCanvas, () => keyRectsCache);
   water.start((activeCodes) => {
