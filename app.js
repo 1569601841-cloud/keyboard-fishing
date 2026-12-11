@@ -27,6 +27,7 @@
   const closeAiBtn = document.getElementById("closeAiBtn");
 
   const KEY_STORAGE = "keyboard_fishing_deepseek_key";
+  const MAX_WORDS = 8;
   const keyMap = new Map();
   let catches = [];
   let keyRectsCache = [];
@@ -95,11 +96,22 @@
       popLayer.appendChild(pop);
       setTimeout(() => pop.remove(), 1450);
 
+      let releasedWord = null;
+      if (catches.length >= MAX_WORDS) {
+        const dropIdx = Math.floor(Math.random() * catches.length);
+        releasedWord = catches.splice(dropIdx, 1)[0].text;
+        water.releaseFishes(1);
+      }
+
       catches.push({ text: word, kind: result.kind });
       renderBasket();
-      statusText.textContent = catches.length >= 3
-        ? `摸到了「${word}」——可以点底部「把鱼写成诗」了`
-        : `摸到了「${word}」，继续看准水底的鱼敲下去`;
+      if (releasedWord) {
+        statusText.textContent = `词篓已满，「${releasedWord}」溜回水里，摸到了「${word}」`;
+      } else {
+        statusText.textContent = catches.length >= 3
+          ? `摸到了「${word}」——可以点底部「把鱼写成诗」了`
+          : `摸到了「${word}」，继续看准水底的鱼敲下去`;
+      }
     } else {
       audio.playSpook();
       statusText.textContent = "差一点，敲空了，水底的鱼被吓跑了";
@@ -107,7 +119,7 @@
   }
 
   function renderBasket() {
-    countText.textContent = `已摸到 ${catches.length} 个词`;
+    countText.textContent = `已摸到 ${catches.length} / ${MAX_WORDS} 个词`;
     poemBtn.style.display = catches.length >= 3 ? "inline-block" : "none";
     releaseBtn.style.display = catches.length > 0 ? "inline-block" : "none";
     basketEl.innerHTML = "";
