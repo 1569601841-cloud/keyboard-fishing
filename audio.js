@@ -1,7 +1,7 @@
 window.FISHING_AUDIO = (() => {
   let ctx = null;
-  // 声音模式：'cream'（奶油轴）| 'boxwhite'（白轴）| 'tick'（极简轻叩）| 'water'（水滴）| 'off'（关）
-  let mode = "cream";
+  // 声音模式：'water'（默认水滴）| 'cream'（奶油轴）| 'boxwhite'（白轴）| 'tick'（轻叩）| 'off'（关）
+  let mode = "water";
   const buffers = new Map();
   let loadingStarted = false;
 
@@ -158,7 +158,7 @@ window.FISHING_AUDIO = (() => {
   }
 
   function cycleMode() {
-    const order = ["cream", "boxwhite", "tick", "water", "off"];
+    const order = ["water", "cream", "boxwhite", "tick", "off"];
     mode = order[(order.indexOf(mode) + 1) % order.length];
     if (mode !== "off") {
       ensureCtx();
