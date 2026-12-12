@@ -197,7 +197,7 @@
     if (!catches.length) {
       const empty = document.createElement("span");
       empty.className = "basket-empty";
-      empty.textContent = "表面在认真打字，其实在水底摸鱼——等鱼游进键位敲下去，攒够三个词就能织成一首诗，读完放生";
+      empty.textContent = "假装打字，其实在摸鱼——敲中水底的鱼攒词写诗，读完放生";
       basketEl.appendChild(empty);
       return;
     }
